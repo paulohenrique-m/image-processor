@@ -1,41 +1,44 @@
+# Dependencies
 node_modules/
-.yarn/
+
+# Yarn / pnpm
+.yarn/*
+!.yarn/releases
+!.yarn/patches
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
 .pnp.*
 .pnpm-store/
-dist/
+
+# Builds and outputs
+/dist/
 build/
 .next/
-out/
-.output/
-.ssr/
-.cache/
+/out/
+/output/
+/ssr/
+/cache/
+
+# Turborepo
 .turbo/
-.vscode/.cache/
+
+# Env files
 .env
-.env.local
-.env.development
-.env.production
-.env.test
-.env.*.local
-*.log
-logs/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-.vscode/
-!.vscode/settings.json
-.idea/
-*.swp
-*~
-.project
+.env.*
+!.env.example
+
+# Test coverage
 coverage/
-.nyc_output
-__snapshots__/
-*.lcov
-tmp/
-temp/
-.cache-loader/
-.DS_Store
-Thumbs.db
-desktop.ini
+.nyc_output/
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Ignore AGENTS.md in sub‑directories
+**/AGENTS.md
+
+# Ignore package-lock.json in sub‑directories
+**/package-lock.json
