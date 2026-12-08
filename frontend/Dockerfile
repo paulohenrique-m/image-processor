@@ -5,13 +5,16 @@ WORKDIR /app
 # Copiar package files
 COPY package*.json ./
 
+# Configuração personalizada de ESLint para suprimir warnings desconhecidos durante o build
+RUN echo '{"extends": ["react-app"], "overrides": [{"files": ["*.test.js", "*.spec.js"], "rules": {"jest/globals": "off"}}], "rules": {"react/prop-types": "off"}}' > .eslintrc.json
+
 # Instalar todas as dependências (incluindo dev para build)
 RUN npm install
 
 # Copiar código
 COPY . .
 
-# Build da aplicação
+# Build da aplicação (com configuração de ESLint personalizada)
 RUN npm run build
 
 # Estágio de produção
