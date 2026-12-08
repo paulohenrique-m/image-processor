@@ -8,8 +8,6 @@ class RabbitMQConfig {
 
   async connect() {
     try {
-      console.log("worker rabbitmq");
-
       this.connection = await amqp.connect(
         process.env.RABBITMQ_URL || "amqp://localhost:5672"
       );
@@ -17,8 +15,6 @@ class RabbitMQConfig {
 
       await this.channel.assertQueue("image_queue", { durable: true });
       await this.channel.assertQueue("status_queue", { durable: true });
-
-      console.log("success");
 
       return this;
     } catch (error) {

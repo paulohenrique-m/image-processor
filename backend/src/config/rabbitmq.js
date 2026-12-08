@@ -34,8 +34,6 @@ class RabbitMQConfig {
         "status"
       );
 
-      console.log("success");
-
       return this;
     } catch (error) {
       console.error("Erro:", error);

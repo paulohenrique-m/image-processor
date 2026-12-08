@@ -13,12 +13,8 @@ export class StatusConsumer {
     }
 
     try {
-      console.log('Starting consumer...');
-      
       await rabbitMQ.consumeStatusUpdates(async (statusUpdate, message) => {
         try {
-          console.log(`Received: ${statusUpdate.jobId} - ${statusUpdate.status}`);
-
           const updatedJob = jobService.updateJobStatus(
             statusUpdate.jobId,
             statusUpdate.status,
@@ -37,17 +33,13 @@ export class StatusConsumer {
 
             const metrics = jobService.getMetrics();
             socketService.emitMetricsUpdate(metrics);
-
-            console.log(`Status processed: ${statusUpdate.jobId} - ${statusUpdate.status}`);
-          } else {
-            console.warn(`Error in update: ${statusUpdate.jobId}`);
           }
 
           rabbitMQ.ack(message);
           
         } catch (error) {
-          console.error(`Error: ${statusUpdate.jobId}:`, error);
-          rabbitMQ.nack(message, false); // Não reenfileirar
+          console.error(`Error processing status ${statusUpdate.jobId}:`, error);
+          rabbitMQ.nack(message, false);
         }
       });
 

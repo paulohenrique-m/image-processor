@@ -6,9 +6,7 @@ export class ImageProcessor {
   }
 
   async processImage(job) {
-    const { id: jobId, imageData, filename } = job;
-
-    console.log(`Processing: ${filename} (${jobId})`);
+    const { id: jobId, imageData } = job;
 
     try {
       const imageBuffer = Buffer.from(imageData, "base64");
@@ -31,10 +29,6 @@ export class ImageProcessor {
         ((originalSize - processedSize) / originalSize) *
         100
       ).toFixed(1);
-
-      console.log(`Original: ${this.formatBytes(originalSize)}`);
-      console.log(`Processed: ${this.formatBytes(processedSize)}`);
-      console.log(`Compression: ${compressionRatio}%`);
 
       return {
         success: true,
@@ -63,17 +57,6 @@ export class ImageProcessor {
       };
     }
   }
-
-  formatBytes(bytes) {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-  }
-
-  // TODO: do a progress bar?
-  async simulateProgress() {}
 }
 
 export const imageProcessor = new ImageProcessor();

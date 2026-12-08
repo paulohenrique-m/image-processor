@@ -20,7 +20,6 @@ export class SocketService {
   emitMetricsUpdate(metrics) {
     if (this.io) {
       this.io.emit('metrics_update', metrics);
-      console.log("entrou aqui metricas");
     }
   }
 

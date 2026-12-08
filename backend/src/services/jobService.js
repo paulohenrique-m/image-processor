@@ -28,8 +28,6 @@ export class JobService {
 
     this.jobs.set(job.id, job);
     this.updateMetrics();
-
-    console.log(`Job created: ${job.id} - ${job.filename}`);
     return job;
   }
 
@@ -71,20 +69,15 @@ export class JobService {
       });
 
       this.updateMetrics();
-
-      console.log(`updated: ${jobId} - ${status} (${progress}%)`);
       return job;
     }
 
-    console.warn(`Error: ${jobId}`);
     return null;
   }
 
   deleteJob(jobId) {
     const deleted = this.jobs.delete(jobId);
     this.updateMetrics();
-    console.log(`deleted: ${jobId}`);
-
     return deleted;
   }
 

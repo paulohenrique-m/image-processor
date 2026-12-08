@@ -20,24 +20,12 @@ class SocketConfig {
 
   setupEventHandlers() {
     this.io.on("connection", (socket) => {
-      console.log("Socket connected:", socket.id);
-
       socket.on("join_job", (jobId) => {
         socket.join(`job_${jobId}`);
-        console.log("JOIN JOB ->" + jobId);
       });
 
       socket.on("leave_job", (jobId) => {
         socket.leave(`job_${jobId}`);
-        console.log("EXIT JOB ->" + jobId);
-      });
-
-      socket.on("disconnect", (reason) => {
-        console.log("disconnected:", socket.id, reason);
-      });
-
-      socket.on("error", (error) => {
-        console.error("Error:", error);
       });
     });
   }
