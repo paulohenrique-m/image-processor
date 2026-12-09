@@ -4,7 +4,7 @@ A full‑stack application that receives image uploads, queues them for processi
 
 The project is split into three services:
 
-* **frontend** – React SPA that lets a user upload images, view the job queue and live metrics.
+* **frontend** – React + TypeScript SPA (Vite) that lets a user upload images, follow each job in real time, download the processed result and see live metrics.
 * **backend** – Express server exposing a REST API and a WebSocket endpoint; it stores job metadata in memory and pushes status updates to the worker.
 * **worker** – Node process that consumes jobs from RabbitMQ, resizes the image with Sharp, and publishes the result and status back to RabbitMQ.
 
@@ -87,7 +87,7 @@ $ npm run dev
 # default port 3000
 ```
 
-Environment variables are expected in a `.env` file in each service directory.
+Environment variables are expected in a `.env` file in each service directory. The frontend ships a `.env.example` you can copy.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -95,24 +95,63 @@ Environment variables are expected in a `.env` file in each service directory.
 | `VITE_API_URL` | Backend API URL (frontend, read at build time) | `http://localhost:3001/api` |
 | `VITE_WS_URL` | WebSocket URL (frontend, read at build time) | `http://localhost:3001` |
 
+Vite embeds the `VITE_*` variables in the bundle when it builds, so changing them at container runtime has no effect. In Docker Compose they are passed as build args to the frontend image. Change them in `docker-compose.yml` and rebuild with `docker compose build frontend`.
+
+## Frontend
+
+The UI is a single page with four parts:
+
+* **Header** – app name and a WebSocket connection indicator.
+* **Metrics bar** – jobs in the queue, processed today, average processing time and errors, updated live through `metrics_update`.
+* **Upload panel** – drag and drop or file picker, several files at once. It accepts JPEG, PNG, GIF and WebP up to 10 MB. Invalid files are rejected before upload, and each upload shows its real progress.
+* **Job table** – file name, status, original and processed size, size reduction, output dimensions and upload time. Completed jobs can be downloaded, and any job that is not processing can be deleted after an inline confirmation. On narrow screens the table becomes a stacked list.
+
+It uses a single shared socket.io connection. After a reconnect it reloads the job list and metrics, so the page catches up on anything it missed.
+
+### Scripts
+
+Run these inside `frontend/`:
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start the Vite dev server on port 3000 |
+| `npm run build` | Type-check and build the production bundle into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format `src/` with Prettier |
+| `npm test` | Run the Vitest test suite |
+
+### Structure
+
+```
+frontend/src/
+  components/   UI components (Header, MetricsBar, UploadPanel, JobTable, StatusBadge)
+  hooks/        Data hooks (useJobs, useMetrics, useConnection) and the jobs reducer
+  lib/          API client (fetch + XHR for upload progress), socket, formatters
+  styles/       global.css with all styles and CSS variables
+  types.ts      Shared types for jobs, metrics and socket payloads
+  config.ts     Environment variables and upload limits
+```
+
 ## API Endpoints
 
 ```
-GET    /api/images             – List recent uploads
-POST   /api/images/upload      – Upload an image (multipart/form‑data)
-GET    /api/jobs               – List all jobs
-GET    /api/jobs/:id           – Get job details
-DELETE /api/jobs/:id           – Delete a job
-GET    /api/metrics            – Current system metrics
+POST   /api/images/upload        – Upload an image (multipart/form‑data)
+GET    /api/images/:id/download  – Download the processed image
+GET    /api/jobs                 – List all jobs
+GET    /api/jobs/:id             – Get job details
+DELETE /api/jobs/:id             – Delete a job
+GET    /api/metrics              – Current system metrics
 ```
 
-All responses are JSON. For upload, the request body must contain a base64 encoded image in the field `imageData` and the original filename.
+Responses are JSON, except the download endpoint, which returns the image file. For upload, send `multipart/form-data` with the image in the `image` field (max 10 MB).
 
 ## WebSocket events
 
 | Event            | Payload | Description |
 |------------------|---------|-------------|
-| `job_status_update` | `{ jobId, status, progress, timestamp, metadata }` | Sent for every status change (queued, processing, completed, failed). |
+| `job_status_update` | `{ jobId, status, progress, timestamp, metadata }` | Sent for every status change (pending, processing, completed, failed). |
 | `metrics_update` | `{ queueSize, activeWorkers, processedToday, totalProcessed, averageProcessingTime, totalErrors }` | Sent periodically after each job status update. |
 | `system_notification` | `{ message, type, timestamp }` | General notifications from the backend. |
 
@@ -132,6 +171,13 @@ The project ships with Jest tests for the worker image processor and the backend
 ```bash
 # run all tests
 $ cd backend
+$ npm test
+```
+
+The frontend has Vitest + React Testing Library tests for the jobs reducer and the metrics bar:
+
+```bash
+$ cd frontend
 $ npm test
 ```
 
