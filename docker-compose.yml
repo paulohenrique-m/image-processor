@@ -32,13 +32,12 @@ services:
     command: node src/app.js
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: "http://localhost:3001/api"
+        VITE_WS_URL: "http://localhost:3001"
     container_name: frontend
     ports:
       - "3000:3000"
-    environment:
-      REACT_APP_API_URL: "http://localhost:3001/api"
-      REACT_APP_WS_URL: "http://localhost:3001"
-      DISABLE_ESLINT_PLUGIN: "true"
     restart: unless-stopped
-    command: serve -s build -l 3000

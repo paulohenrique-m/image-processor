@@ -25,7 +25,7 @@ graph LR
 ## Tech stack
 
 * **Node.js v20+** – Express, Socket.io, Sharp, amqplib
-* **React 18** – functional components, hooks, Context API
+* **React 19 + TypeScript** – Vite build, functional components and hooks, Vitest
 * **Docker & Docker‑Compose** – easy local dev
 * **RabbitMQ** – message broker
 
@@ -92,8 +92,8 @@ Environment variables are expected in a `.env` file in each service directory.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `RABBITMQ_URL` | RabbitMQ connection string | `amqp://localhost:5672` |
-| `REACT_APP_API_URL` | Backend API URL (frontend) | `http://localhost:3001/api` |
-| `REACT_APP_WS_URL` | WebSocket URL (frontend) | `http://localhost:3001` |
+| `VITE_API_URL` | Backend API URL (frontend, read at build time) | `http://localhost:3001/api` |
+| `VITE_WS_URL` | WebSocket URL (frontend, read at build time) | `http://localhost:3001` |
 
 ## API Endpoints
 
